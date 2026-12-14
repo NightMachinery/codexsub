@@ -53,9 +53,11 @@ func accountFrom(id string, record map[string]any) Account {
 // Pool is a set of logged-in accounts tried in order, with sticky rotation:
 // requests use the first account not known to be spent.
 type Pool struct {
-	Root      string
-	Spent     SpentMemory
-	Verify    func(map[string]any) (AccountClaims, error)
+	Root   string
+	Spent  SpentMemory
+	Verify func(map[string]any) (AccountClaims, error)
+	// Refresh renews a record; nil means RefreshFunc.
+	Refresh   func(context.Context, map[string]any) (map[string]any, error)
 	NoAccount string
 	Lapsed    string
 }
@@ -259,7 +261,13 @@ func (p *Pool) Credentials(ctx context.Context, id string) (token, account strin
 		}
 		expires, _ := record["expires_at"].(float64)
 		if expires <= unixSeconds(time.Now())+30 {
-			fresh, err := RefreshFunc(ctx, record, ConnectNeeded, p.Verify)
+			var fresh map[string]any
+			var err error
+			if p.Refresh != nil {
+				fresh, err = p.Refresh(ctx, record)
+			} else {
+				fresh, err = RefreshFunc(ctx, record, ConnectNeeded, p.Verify)
+			}
 			if err != nil {
 				var ae *AuthError
 				if errors.As(err, &ae) {

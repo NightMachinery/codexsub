@@ -59,12 +59,15 @@ class Pool:
         *,
         spent: Optional[SpentMemory] = None,
         verify: Callable[[dict], auth.AccountClaims] = auth.verified_claims,
+        refresh: Optional[Callable[[dict], dict]] = None,
         no_account: str = NO_ACCOUNT,
         lapsed: str = LAPSED,
     ):
         self.root = Path(root).expanduser()
         self.spent = spent if spent is not None else file_spent(self.root)
         self._verify = verify
+        #: Renews a record; None means `auth.refresh` with VERIFY.
+        self._refresh = refresh
         self.no_account = no_account
         self.lapsed = lapsed
 
@@ -152,7 +155,8 @@ class Pool:
                 raise AuthError(self.no_account)
             if float(record["expires_at"]) <= time.time() + 30:
                 try:
-                    record = auth.refresh(record, verify=self._verify)
+                    record = (self._refresh(record) if self._refresh is not None
+                              else auth.refresh(record, verify=self._verify))
                 except AuthError:
                     raise AuthError(
                         self.lapsed.format(label=_account(account_id, record).label)

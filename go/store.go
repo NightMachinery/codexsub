@@ -17,7 +17,8 @@ import (
 	"syscall"
 )
 
-// AuthError is a login, refresh or credential problem, with a message fit to show.
+// AuthError is a login, refresh or credential problem, with a message fit to
+// show. Messages never name files, so an app may show them to its users.
 type AuthError struct{ Message string }
 
 func (e *AuthError) Error() string { return e.Message }
@@ -37,7 +38,7 @@ func Locked(path string, fn func() error) error {
 		return err
 	}
 	if info.Mode().Perm()&0o077 != 0 {
-		return authErr("The credential directory %s must have mode 0700.", dir)
+		return authErr("The credential directory must have mode 0700.")
 	}
 	lockPath := strings.TrimSuffix(path, filepath.Ext(path)) + ".lock"
 	lock, err := os.OpenFile(lockPath, os.O_CREATE|os.O_RDWR, 0o600)
@@ -59,18 +60,18 @@ func Read(path string, v any) (bool, error) {
 		return false, nil
 	}
 	if err != nil {
-		return false, authErr("The credential record %s could not be read.", path)
+		return false, authErr("The credential record could not be read.")
 	}
 	defer file.Close()
 	info, err := file.Stat()
 	if err != nil {
-		return false, authErr("The credential record %s could not be read.", path)
+		return false, authErr("The credential record could not be read.")
 	}
 	if info.Mode().Perm()&0o077 != 0 {
-		return false, authErr("The credential file %s must have mode 0600.", path)
+		return false, authErr("The credential file must have mode 0600.")
 	}
 	if err := json.NewDecoder(file).Decode(v); err != nil {
-		return false, authErr("The credential record %s could not be read.", path)
+		return false, authErr("The credential record could not be read.")
 	}
 	return true, nil
 }

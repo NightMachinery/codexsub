@@ -15,7 +15,10 @@ import tempfile
 
 
 class AuthError(Exception):
-    """A login, refresh or credential problem, with a message fit to show."""
+    """A login, refresh or credential problem, with a message fit to show.
+
+    Messages never name files, so an app may show them to its users.
+    """
 
 
 @contextmanager
@@ -23,7 +26,7 @@ def locked(path: Path):
     """Holds the exclusive lock of the record at PATH."""
     path.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
     if path.parent.stat().st_mode & 0o077:
-        raise AuthError(f"The credential directory {path.parent} must have mode 0700.")
+        raise AuthError("The credential directory must have mode 0700.")
     fd = os.open(path.with_suffix(".lock"), os.O_CREAT | os.O_RDWR, 0o600)
     with os.fdopen(fd, "r+") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
@@ -35,12 +38,12 @@ def read(path: Path):
     try:
         with path.open() as stream:
             if os.fstat(stream.fileno()).st_mode & 0o077:
-                raise AuthError(f"The credential file {path} must have mode 0600.")
+                raise AuthError("The credential file must have mode 0600.")
             return json.load(stream)
     except FileNotFoundError:
         return None
     except (OSError, ValueError):
-        raise AuthError(f"The credential record {path} could not be read.") from None
+        raise AuthError("The credential record could not be read.") from None
 
 
 def write(path: Path, record) -> None:
