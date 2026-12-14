@@ -18,6 +18,9 @@ const (
 
 var poolAccountRE = regexp.MustCompile(`^[a-zA-Z0-9_-]{1,128}$`)
 
+// Reserved names the store's own files, which an account id must not overwrite.
+var Reserved = map[string]bool{"order": true, "spent": true, "aliases": true}
+
 // Account is a pool account, without its credentials.
 type Account struct {
 	AccountID string
@@ -76,7 +79,7 @@ func NewPool(root string) *Pool {
 }
 
 func (p *Pool) AccountPath(id string) (string, error) {
-	if !poolAccountRE.MatchString(id) {
+	if Reserved[id] || !poolAccountRE.MatchString(id) {
 		return "", errors.New("not a Codex account id")
 	}
 	return filepath.Join(p.Root, id+".json"), nil

@@ -6,7 +6,8 @@ or directories that group or others can access. Writers hold an exclusive `flock
 and rename it over the target.
 
 - `<account id>.json`: one logged-in account. `account id` matches `[a-zA-Z0-9_-]{1,128}`
-  (the ChatGPT account id).
+  (the ChatGPT account id) and is none of `order`, `spent` and `aliases`, the store's
+  own files.
 
   ```json
   {"mode": "codex-device", "subject": "<id token sub>", "account_id": "<chatgpt account id>",

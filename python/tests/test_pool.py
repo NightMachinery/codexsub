@@ -248,3 +248,10 @@ def test_sdk_error_objects_are_read():
     assert parse_usage_limit(SimpleNamespace(type="error", code="usage_limit_reached")) is not None
     message = "Error code: 429 - {'error': {'type': 'usage_limit_reached'}}"
     assert parse_usage_limit(RuntimeError(message)) is not None
+
+
+def test_store_file_names_are_not_account_ids(tmp_path):
+    pool = Pool(tmp_path / "pool")
+    for name in ("order", "spent", "aliases", "", "a/b"):
+        with pytest.raises(ValueError):
+            pool.account_path(name)

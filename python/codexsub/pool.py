@@ -23,6 +23,8 @@ from codexsub.store import AuthError
 NO_ACCOUNT = "No ChatGPT account is logged in. Run `codexsub login`."
 LAPSED = "The ChatGPT login of {label} has lapsed. Log it in again."
 _ACCOUNT_ID = re.compile(r"[a-zA-Z0-9_-]{1,128}")
+#: Names of the store's own files, which an account id must not overwrite.
+RESERVED = frozenset({"order", "spent", "aliases"})
 
 
 @dataclass(frozen=True)
@@ -74,7 +76,7 @@ class Pool:
     # --- The records ---
 
     def account_path(self, account_id: str) -> Path:
-        if not _ACCOUNT_ID.fullmatch(account_id or ""):
+        if account_id in RESERVED or not _ACCOUNT_ID.fullmatch(account_id or ""):
             raise ValueError("Not a Codex account id.")
         return self.root / f"{account_id}.json"
 

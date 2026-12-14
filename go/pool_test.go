@@ -299,3 +299,12 @@ func TestRequestBodyResolvesAliases(t *testing.T) {
 		t.Fatal(body)
 	}
 }
+
+func TestStoreFileNamesAreNotAccountIDs(t *testing.T) {
+	p := NewPool(t.TempDir())
+	for _, name := range []string{"order", "spent", "aliases", "", "a/b"} {
+		if _, err := p.AccountPath(name); err == nil {
+			t.Errorf("AccountPath(%q) accepted a reserved or invalid id", name)
+		}
+	}
+}
