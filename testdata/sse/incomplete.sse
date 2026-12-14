@@ -1,0 +1,6 @@
+event: response.output_text.delta
+data: {"type": "response.output_text.delta", "item_id": "msg_1", "output_index": 0, "content_index": 0, "delta": "{\"a\":"}
+
+event: response.incomplete
+data: {"type": "response.incomplete", "response": {"id": "resp_4", "status": "incomplete", "model": "gpt-6.1-sol", "incomplete_details": {"reason": "max_output_tokens"}, "output": []}}
+

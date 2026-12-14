@@ -1,0 +1,3 @@
+event: response.completed
+data: {"type": "response.completed", "response": {"id": "resp_2", "status": "completed", "model": "gpt-6.1-sol", "output": [{"id": "msg_1", "type": "message", "status": "completed", "role": "assistant", "content": [{"type": "output_text", "text": "Hello, world.", "annotations": []}]}], "usage": {"input_tokens": 120, "input_tokens_details": {"cached_tokens": 64}, "output_tokens": 30, "output_tokens_details": {"reasoning_tokens": 12}, "total_tokens": 150}}}
+

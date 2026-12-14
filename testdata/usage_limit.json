@@ -1,0 +1,254 @@
+{
+ "_comment": "Usage-limit parsing. `now` is the parse time (epoch seconds); `resets_at` in expectations is epoch seconds. `python_only` cases are shapes only the openai Python SDK produces.",
+ "now": 1789556400,
+ "cases": [
+  {
+   "name": "unwrapped body",
+   "payload": {
+    "type": "usage_limit_reached",
+    "message": "The usage limit has been reached",
+    "plan_type": "prolite",
+    "resets_at": 1789921957,
+    "eligible_promo": null,
+    "resets_in_seconds": 368592
+   },
+   "expect": {
+    "message": "The usage limit has been reached",
+    "plan_type": "prolite",
+    "resets_at": 1789921957
+   }
+  },
+  {
+   "name": "raw JSON body wrapped in error",
+   "payload": "{\"error\": {\"type\": \"usage_limit_reached\", \"message\": \"The usage limit has been reached\", \"plan_type\": \"prolite\", \"resets_at\": 1789921957, \"eligible_promo\": null, \"resets_in_seconds\": 368592}}",
+   "expect": {
+    "message": "The usage limit has been reached",
+    "plan_type": "prolite",
+    "resets_at": 1789921957
+   }
+  },
+  {
+   "name": "openai SDK message string (Python literal)",
+   "python_only": true,
+   "payload": "Error code: 429 - {'error': {'type': 'usage_limit_reached', 'message': 'The usage limit has been reached', 'plan_type': 'prolite', 'resets_at': 1789921957, 'eligible_promo': None, 'resets_in_seconds': 368592}}",
+   "expect": {
+    "message": "The usage limit has been reached",
+    "plan_type": "prolite",
+    "resets_at": 1789921957
+   }
+  },
+  {
+   "name": "absolute deadline wins over a disagreeing relative one",
+   "payload": {
+    "type": "usage_limit_reached",
+    "message": "The usage limit has been reached",
+    "plan_type": "prolite",
+    "resets_at": 1789921957,
+    "eligible_promo": null,
+    "resets_in_seconds": 60
+   },
+   "expect": {
+    "message": "The usage limit has been reached",
+    "plan_type": "prolite",
+    "resets_at": 1789921957
+   }
+  },
+  {
+   "name": "relative deadline when absolute is absent",
+   "payload": {
+    "type": "usage_limit_reached",
+    "message": "The usage limit has been reached",
+    "plan_type": "prolite",
+    "eligible_promo": null,
+    "resets_in_seconds": 368592
+   },
+   "expect": {
+    "message": "The usage limit has been reached",
+    "plan_type": "prolite",
+    "resets_at": 1789924992
+   }
+  },
+  {
+   "name": "relative deadline rescues an implausible absolute one",
+   "payload": {
+    "type": "usage_limit_reached",
+    "message": "The usage limit has been reached",
+    "plan_type": "prolite",
+    "resets_at": 1,
+    "eligible_promo": null,
+    "resets_in_seconds": 368592
+   },
+   "expect": {
+    "message": "The usage limit has been reached",
+    "plan_type": "prolite",
+    "resets_at": 1789924992
+   }
+  },
+  {
+   "name": "no deadline still reports the limit",
+   "payload": {
+    "type": "usage_limit_reached",
+    "plan_type": "prolite"
+   },
+   "expect": {
+    "message": null,
+    "plan_type": "prolite",
+    "resets_at": null
+   }
+  },
+  {
+   "name": "deadline beyond the maximum window is discarded",
+   "payload": {
+    "type": "usage_limit_reached",
+    "resets_at": 1793448000
+   },
+   "expect": {
+    "message": null,
+    "plan_type": null,
+    "resets_at": null
+   }
+  },
+  {
+   "name": "past deadline is discarded",
+   "payload": {
+    "type": "usage_limit_reached",
+    "resets_at": 1789556395
+   },
+   "expect": {
+    "message": null,
+    "plan_type": null,
+    "resets_at": null
+   }
+  },
+  {
+   "name": "boolean deadline is discarded",
+   "payload": {
+    "type": "usage_limit_reached",
+    "resets_at": true
+   },
+   "expect": {
+    "message": null,
+    "plan_type": null,
+    "resets_at": null
+   }
+  },
+  {
+   "name": "string deadline is discarded",
+   "payload": {
+    "type": "usage_limit_reached",
+    "resets_at": "1789921957"
+   },
+   "expect": {
+    "message": null,
+    "plan_type": null,
+    "resets_at": null
+   }
+  },
+  {
+   "name": "negative and zero deadlines are discarded",
+   "payload": {
+    "type": "usage_limit_reached",
+    "resets_at": -1,
+    "resets_in_seconds": 0
+   },
+   "expect": {
+    "message": null,
+    "plan_type": null,
+    "resets_at": null
+   }
+  },
+  {
+   "name": "millisecond deadline is coerced",
+   "payload": {
+    "type": "usage_limit_reached",
+    "resets_at": 1789921957000
+   },
+   "expect": {
+    "message": null,
+    "plan_type": null,
+    "resets_at": 1789921957
+   }
+  },
+  {
+   "name": "non-string message and plan type are dropped",
+   "payload": {
+    "type": "usage_limit_reached",
+    "message": 12,
+    "plan_type": [
+     "pro"
+    ],
+    "resets_at": 1789921957,
+    "eligible_promo": null,
+    "resets_in_seconds": 368592
+   },
+   "expect": {
+    "message": null,
+    "plan_type": null,
+    "resets_at": 1789921957
+   }
+  },
+  {
+   "name": "ordinary rate limit is not a usage limit",
+   "payload": {
+    "type": "rate_limit_exceeded",
+    "message": "The usage limit has been reached",
+    "plan_type": "prolite",
+    "resets_at": 1789921957,
+    "eligible_promo": null,
+    "resets_in_seconds": 368592
+   },
+   "expect": null
+  },
+  {
+   "name": "string detail is not a usage limit",
+   "payload": {
+    "detail": "Stream must be set to true"
+   },
+   "expect": null
+  },
+  {
+   "name": "stream error event uses code",
+   "payload": {
+    "type": "error",
+    "code": "usage_limit_reached",
+    "message": "The usage limit has been reached",
+    "resets_at": 1789921957
+   },
+   "expect": {
+    "message": "The usage limit has been reached",
+    "plan_type": null,
+    "resets_at": 1789921957
+   }
+  },
+  {
+   "name": "empty string",
+   "payload": "",
+   "expect": null
+  },
+  {
+   "name": "plain text",
+   "payload": "not an error at all",
+   "expect": null
+  },
+  {
+   "name": "unterminated body",
+   "payload": "Error code: 429 - {'unterminated': ",
+   "expect": null
+  },
+  {
+   "name": "list body",
+   "payload": "[1, 2, 3]",
+   "expect": null
+  },
+  {
+   "name": "null",
+   "payload": null,
+   "expect": null
+  },
+  {
+   "name": "number",
+   "payload": 123,
+   "expect": null
+  }
+ ]
+}

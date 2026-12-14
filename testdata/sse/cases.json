@@ -1,0 +1,67 @@
+{
+ "_comment": "Each stream is fed to the accumulator; `expect` is the result, `error` the failure it must raise (whether it carries a usage limit, a substring of its message, and the text produced before it).",
+ "cases": [
+  {
+   "file": "text.sse",
+   "expect": {
+    "text": "Hello, world.",
+    "status": "completed",
+    "model": "gpt-6-luna",
+    "web_searches": 1,
+    "usage": {
+     "input_tokens": 120,
+     "cached_tokens": 64,
+     "output_tokens": 30,
+     "reasoning_tokens": 12
+    }
+   }
+  },
+  {
+   "file": "completed-only.sse",
+   "expect": {
+    "text": "Hello, world.",
+    "status": "completed",
+    "model": "gpt-6.1-sol",
+    "web_searches": 0,
+    "usage": {
+     "input_tokens": 120,
+     "cached_tokens": 64,
+     "output_tokens": 30,
+     "reasoning_tokens": 12
+    }
+   }
+  },
+  {
+   "file": "usage-limit.sse",
+   "error": {
+    "usage_limit": true,
+    "contains": "usage_limit_reached",
+    "partial_text": ""
+   }
+  },
+  {
+   "file": "failed.sse",
+   "error": {
+    "usage_limit": false,
+    "contains": "Something broke",
+    "partial_text": "Partial"
+   }
+  },
+  {
+   "file": "truncated.sse",
+   "error": {
+    "usage_limit": false,
+    "contains": "before the response completed",
+    "partial_text": "Half a sen"
+   }
+  },
+  {
+   "file": "incomplete.sse",
+   "error": {
+    "usage_limit": false,
+    "contains": "max_output_tokens",
+    "partial_text": "{\"a\":"
+   }
+  }
+ ]
+}

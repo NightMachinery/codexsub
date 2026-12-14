@@ -1,0 +1,376 @@
+{
+ "_comment": "Alias resolution: start from catalog-2026-10-01.json, add and remove entries, apply once from a fresh state, then compare. `changes`, when given, is how many changes the first apply reports.",
+ "cases": [
+  {
+   "name": "today's catalog matches the pinned models",
+   "add": [],
+   "remove": [],
+   "expect": {
+    "gpt-sol-latest": {
+     "slug": "gpt-6.1-sol",
+     "levels": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    },
+    "gpt-astra-latest": {
+     "slug": "gpt-6-astra",
+     "levels": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    },
+    "gpt-luna-latest": {
+     "slug": "gpt-6-luna",
+     "levels": [
+      "none",
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   },
+   "changes": 3
+  },
+  {
+   "name": "a newer model moves its alias",
+   "add": [
+    {
+     "slug": "gpt-6.2-sol",
+     "priority": 1,
+     "visibility": "list",
+     "supported_in_api": true,
+     "supported_reasoning_levels": [
+      {
+       "effort": "low"
+      },
+      {
+       "effort": "medium"
+      },
+      {
+       "effort": "high"
+      },
+      {
+       "effort": "xhigh"
+      },
+      {
+       "effort": "max"
+      },
+      {
+       "effort": "ultra"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "expect": {
+    "gpt-sol-latest": {
+     "slug": "gpt-6.2-sol",
+     "levels": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    },
+    "gpt-astra-latest": {
+     "slug": "gpt-6-astra",
+     "levels": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   }
+  },
+  {
+   "name": "hidden and API-less models do not count",
+   "add": [
+    {
+     "slug": "gpt-7-sol",
+     "priority": 1,
+     "visibility": "hide",
+     "supported_in_api": true,
+     "supported_reasoning_levels": [
+      {
+       "effort": "low"
+      },
+      {
+       "effort": "medium"
+      },
+      {
+       "effort": "high"
+      },
+      {
+       "effort": "xhigh"
+      },
+      {
+       "effort": "max"
+      },
+      {
+       "effort": "ultra"
+      }
+     ]
+    },
+    {
+     "slug": "gpt-7-astra",
+     "priority": 1,
+     "visibility": "list",
+     "supported_in_api": false,
+     "supported_reasoning_levels": [
+      {
+       "effort": "low"
+      },
+      {
+       "effort": "medium"
+      },
+      {
+       "effort": "high"
+      },
+      {
+       "effort": "xhigh"
+      },
+      {
+       "effort": "max"
+      },
+      {
+       "effort": "ultra"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "expect": {
+    "gpt-sol-latest": {
+     "slug": "gpt-6.1-sol",
+     "levels": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    },
+    "gpt-astra-latest": {
+     "slug": "gpt-6-astra",
+     "levels": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   }
+  },
+  {
+   "name": "versions compare as numbers",
+   "add": [
+    {
+     "slug": "gpt-6.10-sol",
+     "priority": 9,
+     "visibility": "list",
+     "supported_in_api": true,
+     "supported_reasoning_levels": [
+      {
+       "effort": "low"
+      },
+      {
+       "effort": "medium"
+      },
+      {
+       "effort": "high"
+      },
+      {
+       "effort": "xhigh"
+      },
+      {
+       "effort": "max"
+      },
+      {
+       "effort": "ultra"
+      }
+     ]
+    },
+    {
+     "slug": "gpt-6.9-sol",
+     "priority": 1,
+     "visibility": "list",
+     "supported_in_api": true,
+     "supported_reasoning_levels": [
+      {
+       "effort": "low"
+      },
+      {
+       "effort": "medium"
+      },
+      {
+       "effort": "high"
+      },
+      {
+       "effort": "xhigh"
+      },
+      {
+       "effort": "max"
+      },
+      {
+       "effort": "ultra"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "expect": {
+    "gpt-sol-latest": {
+     "slug": "gpt-6.10-sol",
+     "levels": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ]
+    }
+   }
+  },
+  {
+   "name": "levels drop ultra; none only where probed",
+   "add": [
+    {
+     "slug": "gpt-7-sol",
+     "priority": 1,
+     "visibility": "list",
+     "supported_in_api": true,
+     "supported_reasoning_levels": [
+      {
+       "effort": "medium"
+      },
+      {
+       "effort": "high"
+      },
+      {
+       "effort": "ultra"
+      }
+     ]
+    },
+    {
+     "slug": "gpt-7-luna",
+     "priority": 1,
+     "visibility": "list",
+     "supported_in_api": true,
+     "supported_reasoning_levels": [
+      {
+       "effort": "low"
+      },
+      {
+       "effort": "medium"
+      }
+     ]
+    }
+   ],
+   "remove": [],
+   "expect": {
+    "gpt-sol-latest": {
+     "slug": "gpt-7-sol",
+     "levels": [
+      "medium",
+      "high"
+     ]
+    },
+    "gpt-luna-latest": {
+     "slug": "gpt-7-luna",
+     "levels": [
+      "none",
+      "low",
+      "medium"
+     ]
+    }
+   }
+  },
+  {
+   "name": "modalities are kept",
+   "add": [
+    {
+     "slug": "gpt-6.3-astra",
+     "priority": 1,
+     "visibility": "list",
+     "supported_in_api": true,
+     "supported_reasoning_levels": [
+      {
+       "effort": "low"
+      },
+      {
+       "effort": "medium"
+      },
+      {
+       "effort": "high"
+      },
+      {
+       "effort": "xhigh"
+      },
+      {
+       "effort": "max"
+      },
+      {
+       "effort": "ultra"
+      }
+     ],
+     "input_modalities": [
+      "text",
+      "image",
+      "audio"
+     ]
+    }
+   ],
+   "remove": [],
+   "expect": {
+    "gpt-astra-latest": {
+     "slug": "gpt-6.3-astra",
+     "levels": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ],
+     "modalities": [
+      "text",
+      "image",
+      "audio"
+     ]
+    }
+   }
+  },
+  {
+   "name": "a family gone from the catalog keeps its model",
+   "add": [],
+   "remove": [
+    "gpt-6-astra"
+   ],
+   "expect": {
+    "gpt-astra-latest": {
+     "slug": "gpt-6-astra",
+     "levels": [
+      "low",
+      "medium",
+      "high",
+      "xhigh",
+      "max"
+     ],
+     "missing": true
+    }
+   }
+  }
+ ]
+}

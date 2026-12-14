@@ -1,0 +1,50 @@
+{
+ "payload": {
+  "plan_type": "pro",
+  "rate_limit": {
+   "allowed": true,
+   "limit_reached": false,
+   "primary_window": {
+    "used_percent": 42,
+    "limit_window_seconds": 18000,
+    "reset_at": 1789560000
+   }
+  },
+  "additional_rate_limits": [
+   {
+    "limit_name": "gpt-reserve",
+    "rate_limit": {
+     "allowed": false,
+     "primary_window": {
+      "used_percent": 100.0,
+      "reset_at": 1789563600000
+     }
+    }
+   },
+   {
+    "limit_name": 7,
+    "rate_limit": {}
+   },
+   "junk"
+  ]
+ },
+ "expect": {
+  "plan_type": "pro",
+  "primary": {
+   "name": "primary",
+   "allowed": true,
+   "used_percent": 42.0,
+   "resets_at": 1789560000,
+   "window_seconds": 18000
+  },
+  "additional": [
+   {
+    "name": "gpt-reserve",
+    "allowed": false,
+    "used_percent": 100.0,
+    "resets_at": 1789563600,
+    "window_seconds": null
+   }
+  ]
+ }
+}
