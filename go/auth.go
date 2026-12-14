@@ -164,7 +164,7 @@ func CompleteLogin(ctx context.Context, login *DeviceLogin) (map[string]any, err
 	resp, err := postForm(ctx, TokenURL, url.Values{
 		"grant_type": {"authorization_code"}, "client_id": {ClientID},
 		"redirect_uri": {Issuer + "/deviceauth/callback"},
-		"code": {code}, "code_verifier": {verifier},
+		"code":         {code}, "code_verifier": {verifier},
 	})
 	if err != nil {
 		return nil, authErr("OpenAI sign-in is temporarily unavailable.")

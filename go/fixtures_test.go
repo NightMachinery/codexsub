@@ -129,7 +129,7 @@ func TestUsageLimit(t *testing.T) {
 			Payload    any
 			Expect     *struct {
 				Message  *string
-				PlanType *string `json:"plan_type"`
+				PlanType *string  `json:"plan_type"`
 				ResetsAt *float64 `json:"resets_at"`
 			}
 		}
